@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<title>等沖菲林相機</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2672a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="等沖">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--film:#f2672a;--deep:#2b0f04;--pale:#ffe9d8;--mint:#a9f0e4;--blue:#0a74a8;--bg:var(--film);--ink:var(--deep);--fill:var(--deep);--on:var(--pale);--soft:#ff8c55;--line:rgba(43,15,4,.28)}
+body.pos{--bg:#fff;--ink:#0b2836;--fill:var(--blue);--on:#fff;--soft:#d9eef8;--line:rgba(11,40,54,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Chiron GoRound TC","PingFang HK","Noto Sans HK",sans-serif;overflow-x:clip;transition:background-color .5s;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;min-height:100%;margin:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px calc(env(safe-area-inset-bottom,0px) + 28px)}
+h1{font-size:44px;line-height:1.05;font-weight:800;margin:0}
+h2{font-size:32px;line-height:1.1;font-weight:800;margin:0;overflow-wrap:anywhere}
+h3{font-size:18px;font-weight:800;margin:28px 0 8px}
+p{margin:8px 0}
+button,.btn{font-family:inherit;font-weight:600;font-size:18px;line-height:1.2;color:var(--on);background:var(--fill);border:0;border-radius:16px;min-height:54px;padding:12px 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:active,.btn:active{transform:translateY(1px)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px;box-shadow:0 0 0 6px var(--deep)}
+.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.text{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 4px;font-size:16px}
+.mint{background:var(--mint);color:var(--deep)}
+.stackb{display:grid;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:0 -4px 12px}
+label{display:block;font-weight:600;margin:20px 0 6px}
+input:not([type=file]){width:100%;font-family:inherit;font-weight:400;font-size:18px;line-height:1.3;min-height:54px;padding:12px 14px;border:0;border-radius:12px;background:var(--pale);color:var(--deep);-webkit-appearance:none;appearance:none}
+input::placeholder{color:#a37a63}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{min-height:44px;font-size:16px;padding:8px 14px;border-radius:22px;background:var(--soft);color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--fill);color:var(--on)}
+.err{background:var(--deep);color:var(--pale);border-radius:12px;padding:12px 14px;margin:14px 0 0}
+.err:empty{display:none}
+.hero{margin:12px -20px 24px;display:block;width:calc(100% + 40px)}
+.rolls{list-style:none;margin:0 0 24px;padding:0}
+.rolls button{width:100%;justify-content:space-between;background:none;color:var(--ink);border-radius:0;border-bottom:2px solid var(--line);padding:14px 0;text-align:left}
+.rolls small{font-weight:400;font-size:15px;flex:none}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:14px 8px;list-style:none;margin:12px 0;padding:0;text-align:center;font-size:14px;line-height:1.3}
+.who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;font-weight:800;font-size:20px;font-style:normal;background:var(--c);color:var(--t)}
+.count{font-size:64px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;margin:20px 0 4px}
+.count small{font-size:20px;margin:0 8px 0 2px}
+.code{font-size:26px;font-weight:800;letter-spacing:.06em;background:var(--soft);border-radius:12px;padding:12px;text-align:center;user-select:all;-webkit-user-select:all}
+.note{font-size:15px}
+.warn{background:var(--mint);color:var(--deep);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:16px}
+.push{margin-top:auto;padding-top:24px}
+
+/* 相機 */
+.cam{position:fixed;inset:var(--dh,0px) 0 0;background:#1d0b04;color:var(--pale);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 14px);z-index:5;overflow:hidden;touch-action:manipulation}
+.cam .bar{display:flex;justify-content:space-between;align-items:center;padding:0 14px}
+.cam .text{color:var(--pale)}
+.body{align-self:center;justify-self:center;width:min(92vw,440px,calc((100vh - var(--dh,0px) - 250px)*.83));width:min(92vw,440px,calc((100dvh - var(--dh,0px) - 250px)*.83));aspect-ratio:5/6;background:var(--film);border-radius:34px;position:relative;box-shadow:inset 0 -14px 0 #c94a14,inset 0 6px 0 #ff9561}
+.finder{position:absolute;left:8%;top:7%;width:30%;height:15%;border-radius:12px;background:#120602;box-shadow:inset 0 0 0 6px var(--deep),inset 0 0 0 9px #ff9561}
+.frame{position:absolute;right:8%;top:7%;width:42%;height:15%;border-radius:14px;background:var(--pale);color:var(--deep);display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden;box-shadow:inset 0 5px 0 rgba(43,15,4,.25)}
+.frame b{font-size:clamp(34px,11vw,54px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.frame b.tick{animation:tick .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes tick{from{transform:translateY(100%)}}
+.lens{position:absolute;left:20%;top:26%;width:60%;aspect-ratio:1;border-radius:50%;background:#2b0f04;display:grid;place-items:center;box-shadow:0 10px 0 #c94a14}
+.lens i{width:76%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#3f7f8c 0 9%,#123039 10% 34%,#0a171b 60%);box-shadow:0 0 0 7px #120602,0 0 0 10px #6b3a22}
+.lens button,.lens .btn{position:absolute;background:var(--mint);color:var(--deep)}
+.cam.shut .lens i{background:#000}
+.say{position:absolute;left:6%;right:6%;bottom:5%;text-align:center;color:var(--deep);font-weight:600;font-size:15px;line-height:1.3;margin:0}
+.ctrl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:14px 18px 0;justify-items:center}
+.ctrl button:not(.shoot){background:none;color:var(--pale);box-shadow:inset 0 0 0 2px #7a4a33;font-size:16px;padding:8px 14px}
+.ctrl button[aria-pressed=true]:not(.shoot){background:var(--mint);color:var(--deep);box-shadow:none}
+.shoot{width:92px;height:92px;border-radius:50%;background:var(--film);box-shadow:0 0 0 6px #1d0b04,0 0 0 10px var(--mint);padding:0;overflow:hidden;position:relative}
+.shoot:active{background:#c94a14}
+.ctrl:has(.pick:focus-visible) .shoot{outline:4px solid #fff;outline-offset:12px}
+.white{position:fixed;inset:0;background:#fff;z-index:9}
+video.eye{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0}
+.pick{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:0;cursor:pointer}
+
+/* 開相 */
+.pile{position:relative;width:100%;height:min(56vh,440px);margin:14px 0 18px}
+.print{position:absolute;inset:0;margin:auto;background:#fff;padding:10px 10px 34px;box-shadow:0 2px 14px rgba(11,40,54,.28);display:grid;place-items:center;width:fit-content;height:fit-content;max-width:100%}
+.print.b1{transform:rotate(-4deg)}.print.b2{transform:rotate(3deg)}
+.print.b1,.print.b2{width:74%;height:82%}
+.print img,.print canvas{display:block;max-width:min(84vw,500px);max-height:calc(min(56vh,440px) - 50px)}
+.print canvas{position:absolute;left:10px;top:10px;transition:opacity 1.6s ease-in .3s}
+.print canvas.gone{opacity:0}
+.print em{position:absolute;bottom:6px;right:12px;font-style:normal;font-size:14px;color:#4b6470}
+.ans{font-size:22px;font-weight:800;text-align:center;margin:0 0 12px;min-height:33px}
+
+/* 相辦 */
+.sheet{background:#10181c;margin:14px -20px;padding:0 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px;color:#ffc48a}
+.sheet button{display:block;background:none;color:inherit;border-radius:0;padding:17px 0 0;min-height:0;font-size:14px;text-align:left;position:relative;background:repeating-linear-gradient(90deg,transparent 0 5px,#fff 5px 12px,transparent 12px 17px) 0 5px/100% 7px no-repeat,repeating-linear-gradient(90deg,transparent 0 5px,#fff 5px 12px,transparent 12px 17px) 0 calc(100% - 5px)/100% 7px no-repeat}
+.sheet img,.sheet .blank{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#26343b}
+.sheet span{display:flex;justify-content:space-between;align-items:center;padding:3px 2px 17px;font-weight:600;line-height:1.2}
+.sheet span i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #fff}
+.filter{display:flex;gap:8px;overflow-x:auto;margin:12px -20px;padding:2px 20px;scrollbar-width:none}
+.filter button{flex:none;min-height:44px;border-radius:22px;padding:6px 14px 6px 6px;font-size:16px;background:var(--soft);color:var(--ink)}
+.filter button[aria-pressed=true]{background:var(--fill);color:var(--on)}
+.filter .dot{width:32px;height:32px;font-size:15px}
+.filter .all{padding-left:14px}
+.big{position:fixed;inset:0;z-index:6;background:#10181c;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.big .bar{display:flex;justify-content:space-between;align-items:center}
+.big .text{color:#fff}
+.big img{width:100%;height:100%;object-fit:contain}
+.big .row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding-top:12px}
+.big .row button{background:#fff;color:#10181c}
+.wait{display:grid;place-items:center;text-align:center;color:inherit}
+
+.demo{position:sticky;top:0;z-index:7;background:#fff;color:#10181c;font-size:14px;line-height:1.35}
+.demo div{max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 20px 8px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.demo b{flex:1 1 100%;font-weight:600}
+.demo button{min-height:44px;font-size:14px;padding:6px 12px;border-radius:10px;background:#e6ecef;color:#10181c}
+.demo button[aria-pressed=true]{background:#10181c;color:#fff}
+.hasdemo main{padding-top:14px;min-height:calc(100% - var(--dh,0px))}
+.hasdemo .cam{padding-top:4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="hasdemo">
+<aside class="demo"><div><b>試玩版：朋友同後台都係扮嘅，相淨係留喺你呢部機。</b>
+<button data-a="demoOpen">快轉到開相</button><button data-a="demoOff" id="demoOff" aria-pressed="false">扮斷網</button><button data-a="demoReset">由頭試過</button></div></aside>
+<main id="app"></main>
+<div id="over"></div>
+<script>
+// 上線時將 Apps Script 網址貼喺呢度。空 = 未駁後台。
+const API = '';
+</script>
+<script>// 後台規則。Apps Script 同 preview 用同一份，所以喺 preview 試到嘅規則就係真後台嘅規則。
+// db 由外面提供（真：Drive + Sheet；preview：記憶體）。所有時間用 server 嘅 now，唔信手機個鐘。
+const FC = { LIMIT: 24, MAX_MEMBERS: 20, MAX_DAYS: 60, GRACE_MS: 48 * 3600e3, MAX_B64: 4e6, MAX_THUMB: 45000 };
+
+function fcClean(s, max) {
+  return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().replace(/^[=+\-@'\s]+/, '').slice(0, max);
+}
+function fcCode(rnd) {
+  const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ'; let s = '';
+  for (let i = 0; i < 10; i++) s += abc[rnd(abc.length)];
+  return s;
+}
+function fcErr(err) { return { ok: false, err: err }; }
+
+function fcHandle(db, q, now) {
+  const idOk = (s, p) => typeof s === 'string' && new RegExp('^' + p + '[0-9a-f]{32}$').test(s);
+  q = q || {};
+  const a = q.a;
+
+  if (a === 'create') {
+    if (!db.hostOk(q.host)) return fcErr('host');
+    const name = fcClean(q.name, 24), who = fcClean(q.who, 12), opensAt = Math.round(Number(q.opensAt));
+    if (!name || !who || !idOk(q.memberId, 'm') || !idOk(q.token, 't')) return fcErr('bad');
+    if (!(opensAt > now + 60e3)) return fcErr('past');
+    if (opensAt > now + FC.MAX_DAYS * 864e5) return fcErr('far');
+    return db.lock(function () {
+      // 同一個 memberId 再嚟 = 上次覆唔到，畀返同一卷，唔會開兩卷
+      const old = db.memberAnywhere(q.memberId);
+      if (old) return old.token === q.token ? { ok: true, code: old.code } : fcErr('auth');
+      let code; do { code = fcCode(db.rnd); } while (db.roll(code));
+      db.addRoll({ code: code, name: name, opensAt: opensAt, createdAt: now });
+      db.addMember({ code: code, id: q.memberId, token: q.token, name: who, colour: 0, at: now });
+      return { ok: true, code: code };
+    });
+  }
+
+  const roll = typeof q.code === 'string' && /^[A-Z]{10}$/.test(q.code) ? db.roll(q.code) : null;
+  if (!roll) return fcErr('noroll');
+  const open = now >= roll.opensAt;
+
+  if (a === 'join') {
+    const who = fcClean(q.who, 12);
+    if (!who || !idOk(q.memberId, 'm') || !idOk(q.token, 't')) return fcErr('bad');
+    return db.lock(function () {
+      const ms = db.members(roll.code), me = ms.filter(m => m.id === q.memberId)[0];
+      if (me) return me.token === q.token ? { ok: true, code: roll.code } : fcErr('auth');
+      if (ms.some(m => m.name.toLowerCase() === who.toLowerCase())) return fcErr('name');
+      if (ms.length >= FC.MAX_MEMBERS) return fcErr('full');
+      db.addMember({ code: roll.code, id: q.memberId, token: q.token, name: who, colour: ms.length, at: now });
+      return { ok: true, code: roll.code };
+    });
+  }
+
+  const members = db.members(roll.code);
+  const me = members.filter(m => m.id === q.memberId && m.token === q.token)[0];
+  if (!me) return fcErr('auth');
+
+  if (a === 'state') {
+    const shots = db.shots(roll.code), n = {};
+    shots.forEach(s => { n[s.by] = (n[s.by] || 0) + 1; });
+    const out = {
+      ok: true, now: now, open: open, limit: FC.LIMIT,
+      roll: { code: roll.code, name: roll.name, opensAt: roll.opensAt },
+      members: members.map(m => ({ id: m.id, name: m.name, colour: m.colour, n: n[m.id] || 0 })),
+      mine: shots.filter(s => s.by === me.id).map(s => s.id)
+    };
+    // 未到時間：連邊張相喺邊個時間影都唔交出去
+    if (open) out.shots = shots.map(s => ({ id: s.id, by: s.by, at: s.at })).sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1));
+    return out;
+  }
+
+  if (a === 'upload') {
+    if (!idOk(q.shotId, 's')) return fcErr('bad');
+    const check = function () {
+      const shots = db.shots(roll.code), dup = shots.filter(s => s.id === q.shotId)[0];
+      if (dup) return dup.by === me.id ? { ok: true, dup: true } : fcErr('bad');
+      if (shots.filter(s => s.by === me.id).length >= FC.LIMIT) return fcErr('limit');
+      return null;
+    };
+    const first = check(); if (first) return first;
+    const at = Math.min(Math.round(Number(q.at)) || now, now);
+    // 開相前影咗但未傳到嘅，開相後 48 小時內照收
+    if (open && (at >= roll.opensAt || now > roll.opensAt + FC.GRACE_MS)) return fcErr('closed');
+    const jpg = s => typeof s === 'string' && s.slice(0, 4) === '/9j/' && /^[A-Za-z0-9+/]+=*$/.test(s);
+    if (!jpg(q.data) || q.data.length > FC.MAX_B64 || !jpg(q.thumb) || q.thumb.length > FC.MAX_THUMB) return fcErr('bad');
+    // 寫檔慢，喺 lock 外面做；入 lock 再驗一次，唔過就掉返個檔
+    const file = db.saveFile(roll, me, q.shotId, at, q.data);
+    let res;
+    try {
+      res = db.lock(function () {
+        const again = check(); if (again) return again;
+        db.addShot({ code: roll.code, id: q.shotId, by: me.id, at: at, savedAt: now, file: file }, q.thumb);
+        return { ok: true };
+      });
+    } catch (e) { db.dropFile(file); throw e; }
+    if (!res.ok || res.dup) db.dropFile(file);
+    return res;
+  }
+
+  if (a === 'photo' || a === 'thumbs') {
+    if (!open) return fcErr('locked');           // 真係唔畀，唔係淨係收埋
+    const shots = db.shots(roll.code);
+    if (a === 'photo') {
+      const s = shots.filter(x => x.id === q.shotId)[0];
+      return s ? { ok: true, data: db.readFile(s.file) } : fcErr('noshot');
+    }
+    const want = (Array.isArray(q.ids) ? q.ids : []).slice(0, 12);
+    return { ok: true, thumbs: db.thumbs(shots.filter(s => want.indexOf(s.id) >= 0)) };
+  }
+  return fcErr('bad');
+}
+</script>
+<script>// 淨係 preview 用：記憶體後台 + 三個扮嘅朋友。跑嘅規則係 core.js，同真後台一樣。
+const demo = { off: false, skew: 0, db: { rolls: [], members: [], shots: [], files: {}, thumbs: {} } };
+const demoStore = {
+  rnd: n => crypto.getRandomValues(new Uint32Array(1))[0] % n, hostOk: () => true, lock: f => f(),
+  roll: c => demo.db.rolls.find(r => r.code === c) || null, addRoll: r => demo.db.rolls.push(r),
+  memberAnywhere: id => demo.db.members.find(m => m.id === id) || null, members: c => demo.db.members.filter(m => m.code === c), addMember: m => demo.db.members.push(m),
+  shots: c => demo.db.shots.filter(s => s.code === c), addShot(s, t) { demo.db.shots.push(s); demo.db.thumbs[s.id] = t; },
+  saveFile(r, m, id, at, d) { const k = id + Math.random(); demo.db.files[k] = d; return k; }, dropFile(k) { delete demo.db.files[k]; }, readFile: k => demo.db.files[k],
+  thumbs: l => Object.fromEntries(l.map(s => [s.id, demo.db.thumbs[s.id]]))
+};
+const demoNow = () => Date.now() + demo.skew;
+async function demoCall(q) {
+  await new Promise(r => setTimeout(r, 250 + (q.a === 'upload' ? 500 : 0)));
+  if (demo.off) throw new Error('offline');
+  const r = JSON.parse(JSON.stringify(fcHandle(demoStore, JSON.parse(JSON.stringify(q)), demoNow())));
+  if (['create', 'join', 'upload'].includes(q.a) && r.ok) await demo.save();
+  return r;
+}
+demo.save = () => dcIdb.set('demo', { skew: demo.skew, db: demo.db });
+demo.jump = async t => { if (demoNow() < t) demo.skew = t - Date.now() + 1000; await demo.save(); };
+demo.boot = async () => {
+  const bar = document.querySelector('.demo'), fit = () => document.documentElement.style.setProperty('--dh', bar.offsetHeight + 'px'); fit(); addEventListener('resize', fit); document.fonts?.ready.then(fit);
+  const d = await dcIdb.get('demo'); if (d) { demo.skew = d.skew; demo.db = d.db; return; }
+  const t = demoNow();
+  for (const [code, name, h] of [['LAMMAXXWMK', '南丫島行山', 5], ['CHEUNGCHAU', '長洲食魚蛋', 26]]) {
+    demo.db.rolls.push({ code, name, opensAt: Math.ceil(t / 36e5) * 36e5 + h * 36e5, createdAt: t - 36e5 });
+    await demo.friends(code);
+  }
+  const me = { memberId: 'm' + '0'.repeat(32), token: 't' + '0'.repeat(32) };
+  fcHandle(demoStore, { a: 'join', code: 'LAMMAXXWMK', who: '你', ...me }, t); await demo.save();
+  return { code: 'LAMMAXXWMK', ...me, name: '南丫島行山', opensAt: demo.db.rolls[0].opensAt };
+};
+demo.friends = async code => {
+  const t = demoNow(), h = (p, i) => p + [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  ['阿樂', 'Mandy', '細輝'].forEach((name, i) => {
+    const id = h('m'), token = h('t'); fcHandle(demoStore, { a: 'join', code, memberId: id, token, who: name }, t);
+    [0, 1, 2].forEach(k => { const at = t - (k * 3 + i) * 11 * 6e4 - 4e4, c = dcFilm(scene(k * 3 + i), 900, 600, at, true); fcHandle(demoStore, { a: 'upload', code, memberId: id, token, shotId: h('s'), at, data: dcB64(c, .8), thumb: dcSmall(c) }, t); });
+  });
+  await demo.save();
+};
+function scene(n) {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 600; const x = c.getContext('2d');
+  const R = (f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h); }, O = (f, a, b, r, s = r) => { x.fillStyle = f; x.beginPath(); x.ellipse(a, b, r, s, 0, 0, 7); x.fill(); };
+  const P = (f, ...p) => { x.fillStyle = f; x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.fill(); }, G = (a, b, y = 0, h = 600) => { const g = x.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+  [
+    () => { R(G('#ff9a5a', '#ffd9a0', 0, 360), 0, 0, 900, 360); O('#fff2c9', 620, 300, 62); P('#7b5a78', 0, 360, 160, 250, 330, 330, 520, 270, 760, 360); R(G('#c96f5e', '#3b4b73', 360, 240), 0, 360, 900, 240); for (let i = 0; i < 9; i++) R('rgba(255,235,190,.6)', 560 + (i % 3) * 12, 375 + i * 22, 130 - i * 9, 5); },
+    () => { R('#2f6f8f', 0, 0, 900, 600); O('#e9e2d4', 450, 320, 300, 210); O('#b8442c', 450, 310, 255, 172); for (let i = 0; i < 9; i++) { x.strokeStyle = '#f4d58a'; x.lineWidth = 12; x.beginPath(); x.arc(330 + i * 28, 320, 90, i, i + 3); x.stroke(); } O('#fff6e6', 540, 270, 62, 50); O('#f6a623', 540, 270, 28, 25); R('#6b3f22', 640, 60, 14, 330); R('#6b3f22', 672, 50, 14, 330); },
+    () => { R('#d8c3a0', 0, 0, 900, 600); R('#a6815a', 0, 430, 900, 170); O('#3a3431', 450, 420, 200, 150); O('#3a3431', 450, 250, 120, 105); P('#3a3431', 345, 220, 360, 110, 440, 175); P('#3a3431', 460, 175, 540, 110, 555, 220); O('#d6e36a', 405, 245, 24, 28); O('#d6e36a', 495, 245, 24, 28); O('#111', 405, 245, 8, 24); O('#111', 495, 245, 8, 24); O('#e79aa0', 450, 285, 12, 8); },
+    () => { R('#101a3a', 0, 0, 900, 600); [[40, 200, 150], [210, 90, 170], [400, 240, 140], [560, 60, 160], [740, 180, 150]].forEach(([a, b, w], i) => { R(['#26315e', '#1e284f', '#313c6c'][i % 3], a, b, w, 600); for (let r = 0; r < 14; r++) for (let k = 0; k < 4; k++) if ((r * 7 + k * 3 + i) % 3) R((r + k) % 4 ? '#ffd98a' : '#9fe0ff', a + 14 + k * (w / 4 - 2), b + 18 + r * 34, 20, 18); }); },
+    () => { R(G('#8fd0f0', '#e6f6fb', 0, 420), 0, 0, 900, 420); P('#5f9c6b', 0, 420, 240, 190, 430, 360, 600, 150, 900, 400, 900, 600, 0, 600); P('#3f7a52', 0, 600, 0, 460, 300, 380, 620, 500, 900, 440, 900, 600); x.strokeStyle = '#e8d5ad'; x.lineWidth = 26; x.beginPath(); x.moveTo(430, 600); x.quadraticCurveTo(600, 500, 380, 420); x.stroke(); O('#fff', 170, 100, 80, 26); O('#fff', 230, 86, 60, 30); },
+    () => { R('#f3e3d0', 0, 0, 900, 600); O('#fff', 450, 330, 340, 200); [[300, 300], [470, 370], [600, 270]].forEach(([a, b]) => { O('#d9984a', a, b, 92, 70); O('#ffcf3f', a, b - 8, 70, 48); O('#fff0a6', a - 22, b - 22, 18, 9); }); },
+    () => { R(G('#cfe8ef', '#f4ede0', 0, 420), 0, 0, 900, 420); R('#777b80', 0, 470, 900, 130); R('#c7cbcf', 0, 520, 900, 8); R('#1d7a57', 230, 90, 430, 390); R('#14563d', 230, 270, 430, 14); for (let i = 0; i < 4; i++) { R('#e9f6fb', 256 + i * 100, 125, 78, 105); R('#e9f6fb', 256 + i * 100, 310, 78, 100); } O('#222', 330, 480, 34); O('#222', 560, 480, 34); },
+    () => { R(G('#5cb7d8', '#bfe9ee', 0, 330), 0, 0, 900, 330); R(G('#1b8fa8', '#0f6076', 330, 270), 0, 330, 900, 270); P('#fff', 220, 360, 700, 360, 650, 440, 270, 440); P('#c8433a', 236, 385, 684, 385, 672, 404, 248, 404); R('#fff', 330, 280, 250, 80); for (let i = 0; i < 5; i++) R('#2a5566', 345 + i * 46, 300, 30, 28); R('#c8433a', 430, 220, 46, 60); },
+    () => { R('#e84f6b', 0, 0, 900, 600); [[230, 300, '#ffd23f'], [450, 260, '#6ad4ff'], [670, 310, '#fff']].forEach(([a, b, f], i) => { x.strokeStyle = '#7d1f33'; x.lineWidth = 5; x.beginPath(); x.moveTo(a, b + 130); x.quadraticCurveTo(a + 40, 500, 450, 620); x.stroke(); O(f, a, b, 100, 125); O('rgba(255,255,255,.55)', a - 38, b - 50, 18, 30); }); }
+  ][n % 9]();
+  return c;
+}
+</script>
+<script>{
+const $ = (s, r = document) => r.querySelector(s), app = $('#app'), over = $('#over');
+const DEMO = typeof demoCall === 'function';
+const PRE = DEMO && !window.claude ? 'dct:' : 'dc:'; // 試玩版另外存，換正式版嗰陣唔會撈亂
+const LIMIT = 24, UNKNOWN = 4e15;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const hex = p => p + [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ls = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(PRE + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(PRE + k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+
+/* ---- 手機入面嘅儲存（未傳到嘅相放呢度） ---- */
+const idb = (() => {
+  let p; const mem = new Map();
+  const open = () => p ||= new Promise((ok, no) => {
+    const r = indexedDB.open(PRE === 'dc:' ? 'dangchung' : 'dangchung-try', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+  const run = async (mode, fn) => {
+    const db = await open();
+    return new Promise((ok, no) => {
+      const t = db.transaction('kv', mode), q = fn(t.objectStore('kv'));
+      t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error || new Error('idb'));
+    });
+  };
+  return {
+    volatile: false,
+    async set(k, v) { try { await run('readwrite', s => s.put(v, k)); mem.delete(k); } catch { mem.set(k, v); this.volatile = true; } },
+    async get(k) { if (mem.has(k)) return mem.get(k); try { return await run('readonly', s => s.get(k)); } catch { } },
+    async del(k) { mem.delete(k); try { await run('readwrite', s => s.delete(k)); } catch { } },
+    async keys(pre) {
+      let ks = []; try { ks = await run('readonly', s => s.getAllKeys()); } catch { }
+      return [...new Set([...ks, ...mem.keys()])].filter(k => String(k).startsWith(pre));
+    }
+  };
+})();
+window.dcIdb = idb;
+
+/* ---- 後台 ---- */
+class Net extends Error {}
+async function call(q) {
+  if (DEMO) return demoCall(q);
+  if (!API) throw new Net('noapi');
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 90e3);
+  try {
+    // 唔加 header，咁就係 simple request，Apps Script 先收到
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify(q), redirect: 'follow', signal: ac.signal });
+    const j = await r.json();
+    if (j.err === 'server') throw new Net('server');
+    return j;
+  } catch (e) { throw e instanceof Net ? e : new Net(e.message); } finally { clearTimeout(t); }
+}
+const ERR = {
+  host: '開卷密碼唔啱。問返整呢個 app 嗰位攞。', past: '開相時間要係之後嘅時間。', far: '開相時間最遲係 60 日內。',
+  noroll: '搵唔到呢卷菲林。睇下個碼有冇打錯。', name: '呢卷已經有人用咗呢個名，改另一個。', full: '呢卷已經滿 20 人。',
+  auth: '呢部機唔認得你係邊個，用返你嘅私人連結入。', bad: '有啲嘢未填啱，睇多次。', net: '而家連唔到，檢查下網絡再試。'
+};
+const ask = async q => { try { return await call(q); } catch { return { ok: false, err: 'net' }; } };
+
+/* ---- 日期：日/月/年 ---- */
+const two = n => String(n).padStart(2, '0');
+const dmy = t => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
+const hm = t => { const d = new Date(t); return two(d.getHours()) + ':' + two(d.getMinutes()); };
+const when = t => `${dmy(t)}（${'日一二三四五六'[new Date(t).getDay()]}）${hm(t)}`;
+
+/* ---- 狀態 ---- */
+const COL = [['#ffd23f', '#2b0f04'], ['#1f6feb', '#fff'], ['#e5383b', '#fff'], ['#1d9a6c', '#fff'], ['#8e4ec6', '#fff'], ['#ff9ecf', '#2b0f04'], ['#6ad4ff', '#0b2836'], ['#7a4a2b', '#fff'], ['#b7e04a', '#24310a'], ['#3b3f8f', '#fff'], ['#c9ced2', '#10181c'], ['#ff8a00', '#2b0f04']];
+const paint = c => { const x = COL[c % COL.length]; return `--c:${x[0]};--t:${x[1]}`; };
+const dot = m => `<i class="dot" style="${paint(m.colour)}">${esc([...m.name][0])}</i>`;
+let rolls = ls.get('rolls', []);          // [{code,memberId,token,name,opensAt}]
+let view = { v: 'home' }, st = null, skew = 0, queue = [], poll;
+const now = () => Date.now() + skew;
+const cur = () => rolls.find(r => r.code === view.code);
+const cred = r => ({ code: r.code, memberId: r.memberId, token: r.token });
+const saveRolls = () => ls.set('rolls', rolls);
+const waiting = code => queue.filter(q => q.code === code && !q.dead);
+const usedN = () => { const mine = new Set(st?.mine || []); return mine.size + queue.filter(q => q.code === view.code && q.dead !== 'limit' && !mine.has(q.id)).length; };
+const left = () => Math.max(0, (st?.limit || LIMIT) - usedN());
+
+function go(v) {
+  stopCam(); clearInterval(poll); over.innerHTML = '';
+  if (v.code !== view.code) st = v.code ? ls.get('st:' + v.code, null) : null;
+  view = v; try { sessionStorage.setItem(PRE + 'view', JSON.stringify({ v: v.v === 'cam' ? 'cam' : v.code ? 'roll' : 'home', code: v.code })); } catch { }
+  draw(); scrollTo(0, 0);
+  if (v.code) { refresh(); poll = setInterval(() => document.hidden || refresh(), DEMO ? 5000 : 20000); }
+}
+async function refresh() {
+  const r = cur(); if (!r) return;
+  const s = await ask({ a: 'state', ...cred(r) });
+  if (view.code !== r.code) return;
+  if (!s.ok) { view.off = s.err; paintRoll(); return; }
+  const was = st && JSON.stringify([st.members, st.open, st.mine, st.shots]);
+  delete view.off; skew = s.now - Date.now(); st = s; ls.set('st:' + r.code, s);
+  r.name = s.roll.name; r.opensAt = s.roll.opensAt; saveRolls();
+  if (was !== JSON.stringify([s.members, s.open, s.mine, s.shots])) paintRoll();
+  if (view.v === 'cam' && s.open) go({ v: 'roll', code: r.code });
+}
+function paintRoll() { if (view.v === 'cam') camUi(); else if (view.v === 'roll' || view.v === 'sheet') draw(); }
+function draw() {
+  const pos = ['reveal', 'sheet'].includes(view.v) || (view.v === 'roll' && st?.open);
+  document.body.classList.toggle('pos', !!pos);
+  $('meta[name=theme-color]').content = pos ? '#ffffff' : '#f2672a';
+  VIEWS[view.v]();
+}
+
+/* ---- 畫面 ---- */
+const HERO = `<svg class="hero" viewBox="0 0 390 210" role="img" aria-label="一筒菲林，拉咗一截出嚟"><defs><clipPath id="hc"><rect x="26" y="22" width="122" height="166" rx="10"/></clipPath></defs>
+<rect x="128" y="48" width="270" height="118" fill="#a83a0d"/><path d="M128 48h270v10H128z" fill="#c94a14"/>
+${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => `<rect x="${152 + i * 20}" y="55" width="10" height="8" rx="2" fill="#f2672a"/><rect x="${152 + i * 20}" y="151" width="10" height="8" rx="2" fill="#f2672a"/>`).join('')}
+<rect x="160" y="70" width="104" height="74" fill="#ffb58a"/><path d="M160 118q26-14 52-4t52-6v36H160z" fill="#7e2806"/><circle cx="236" cy="92" r="13" fill="#4a1503"/>
+<rect x="274" y="70" width="104" height="74" fill="#ffd0b0"/><path d="M290 144v-22a20 20 0 0 1 40 0v22zM334 144v-16a16 16 0 0 1 32 0v16z" fill="#8f3009"/><circle cx="310" cy="92" r="12" fill="#5a1c05"/><circle cx="350" cy="104" r="10" fill="#5a1c05"/>
+<rect x="386" y="70" width="30" height="74" fill="#ffb58a"/>
+<rect x="66" y="8" width="42" height="18" rx="4" fill="#120602"/><rect x="66" y="8" width="12" height="18" rx="4" fill="#5a3322"/><rect x="66" y="184" width="42" height="16" rx="4" fill="#120602"/>
+<g clip-path="url(#hc)"><path d="M26 22h122v166H26z" fill="#ffe9d8"/><path d="M26 22h122v34H26zM26 160h122v28H26z" fill="#2b0f04"/><path d="M26 120l122-46v44L26 164z" fill="#a9f0e4"/><path d="M120 22h28v166h-28z" fill="#2b0f04" opacity=".16"/><path d="M34 22h12v166H34z" fill="#fff" opacity=".5"/></g>
+<rect x="138" y="44" width="12" height="126" rx="3" fill="#120602"/><text x="82" y="104" text-anchor="middle" font-size="40" font-weight="800" fill="#2b0f04" font-family="inherit">24</text></svg>`;
+const back = (to = 'home') => `<div class="top"><button class="text" data-a="${to}">返回</button></div>`;
+
+const VIEWS = {
+  home() {
+    app.innerHTML = `<h1>等沖</h1><p>一齊影一卷菲林，到時到候先一齊開。</p>${HERO}
+    ${rolls.length ? `<ul class="rolls">${rolls.map(r => `<li><button data-a="roll" data-code="${r.code}"><span>${esc(r.name)}</span><small>${now() >= r.opensAt ? '沖好咗' : r.opensAt === UNKNOWN ? '' : esc(dmy(r.opensAt)) + ' 開'}</small></button></li>`).join('')}</ul>` : ''}
+    <div class="stackb push"><button data-a="new">開新一卷</button><button class="line" data-a="join">我有卷碼</button></div>`;
+  },
+  new() {
+    const d = new Date(now()); const at = (days, h) => { const x = new Date(d); x.setDate(x.getDate() + days); x.setHours(h, 0, 0, 0); return x.getTime(); };
+    const quick = [at(0, 21) > now() + 36e5 ? ['今晚 9 點', at(0, 21)] : null, ['聽朝 10 點', at(1, 10)], ['聽晚 9 點', at(1, 21)], ['一星期後', at(7, 21)]].filter(Boolean);
+    app.innerHTML = `${back()}<h2>開新一卷</h2><form id="fnew">
+    <label for="rname">呢卷叫咩名</label><input id="rname" maxlength="24" placeholder="例如：長洲兩日一夜" required>
+    <label for="rdate">幾時開相</label><div class="chips">${quick.map(q => `<button type="button" data-a="quick" data-t="${q[1]}">${q[0]}</button>`).join('')}</div>
+    <div class="two"><input id="rdate" type="date" aria-label="開相日期" required><input id="rtime" type="time" aria-label="開相鐘數" required></div><p id="rwhen" class="note"></p>
+    <label for="who">你個名</label><input id="who" maxlength="12" placeholder="朋友會見到呢個名" required>
+    ${DEMO ? '' : `<label for="host">開卷密碼</label><input id="host" autocapitalize="characters" autocomplete="off" required>`}
+    <p class="note">每人 24 張。影嗰陣睇唔到相，到開相時間先一齊睇。</p><p class="err" id="err" role="alert"></p>
+    <div class="stackb push"><button>裝菲林</button></div></form>`;
+    fill({ rname: ls.get('d.rname', ''), who: ls.get('who', ''), host: ls.get('host', '') }); setWhen(quick[0][1]);
+  },
+  join() {
+    app.innerHTML = `${back()}<h2>入卷</h2><form id="fjoin"><label for="code">卷碼（10 個英文字母）</label><input id="code" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
+    ${DEMO ? '<p class="note">試玩版可以用 CHEUN GCHAU</p>' : ''}<label for="who">你個名</label><input id="who" maxlength="12" placeholder="朋友會見到呢個名" required>
+    <p class="err" id="err" role="alert"></p><div class="stackb push"><button>入卷</button></div></form>`;
+    fill({ code: view.pre || '', who: ls.get('who', '') });
+  },
+  roll() {
+    const r = cur(); if (!r) return go({ v: 'home' });
+    const open = st?.open, w = waiting(r.code), dead = queue.filter(q => q.code === r.code && q.dead);
+    const warn = (view.off ? `<p class="warn" role="status">${esc(view.off === 'net' ? '而家連唔到後台，見到嘅係上次嘅資料。' : ERR[view.off] || '出咗啲問題，等陣再試。')}</p>` : '')
+      + (w.length ? `<p class="warn" role="status">有 ${w.length} 張未傳到，仲喺你部機。開住呢版，有網就會自動傳。${idb.volatile ? '呢個瀏覽器唔畀我哋儲存，傳完先好閂。' : ''}</p>` : '')
+      + (dead.length ? `<p class="warn">有 ${dead.length} 張後台收唔到（${({ limit: '過咗 24 張', closed: '開相之後太耐先傳', auth: '後台認唔到你部機' })[dead[0].dead] || '個檔有問題'}）。<button class="text" data-a="keepDead" style="color:inherit">儲存返落手機</button></p>` : '');
+    const people = st ? `<ul class="who">${st.members.map(m => `<li>${dot(m)}<span>${esc(m.name)}</span>${m.n} 張</li>`).join('')}</ul>` : '<p>攞緊資料…</p>';
+    if (open) {
+      const total = st.shots.length;
+      app.innerHTML = `${back()}<h2>${esc(r.name)}</h2><p>${total ? `沖好咗，一共 ${total} 張。` : '開咗，不過呢卷冇人影過相。'}</p>${warn}${people}
+      ${total ? `<div class="stackb push"><button data-a="reveal">開相，估下邊個影</button><button class="line" data-a="sheet">直接睇相辦</button></div>` : ''}`;
+      return;
+    }
+    app.innerHTML = `${back()}<h2>${esc(r.name)}</h2>${r.opensAt === UNKNOWN ? '' : `<div class="count" id="count" role="timer"></div><p>${esc(when(r.opensAt))} 開相</p>`}${warn}
+    <div class="stackb" style="margin-top:16px"><button data-a="cam" ${st ? '' : 'disabled'}>${st && !left() ? '你影晒 24 張喇' : `影相，仲有 ${left()} 張`}</button></div>
+    <h3>邊個喺度</h3>${people}
+    <h3>叫人入卷</h3><div class="code">${r.code.slice(0, 5)} ${r.code.slice(5)}</div><div class="stackb" style="margin-top:12px"><button class="line" data-a="invite">${DEMO ? '抄低卷碼' : '傳入卷連結'}</button></div>
+    ${DEMO ? '<p class="note">試玩版入面，其他手機用唔到呢個碼。</p>' : '<p class="note">換手機或者換瀏覽器，用你嘅私人連結入返嚟。唔好傳畀人。<br><button class="text" data-a="mine">抄低私人連結</button></p>'}<p id="msg" class="note" role="status"></p>`;
+    tick();
+  },
+  cam() {
+    app.innerHTML = '';
+    over.innerHTML = `<section class="cam" aria-label="相機"><div class="bar"><button class="text" data-a="roll" data-code="${view.code}">收起部機</button><span id="up" class="note" role="status"></span></div>
+    <div class="body"><div class="finder"></div><div class="frame"><b id="n"></b><span>張</span></div><div class="lens"><i></i><button data-a="lens" id="lensb">開鏡頭</button></div><p class="say" id="say" role="status">冇得預覽。影咗幾多張，等開相先知靚唔靚。</p></div>
+    <div class="ctrl"><button data-a="flash" id="flash" aria-pressed="false">閃光燈</button><button class="shoot" data-a="shoot" id="shoot" aria-label="影相"></button><button data-a="flip" id="flip">轉鏡頭</button></div></section>`;
+    camUi();
+  },
+  reveal() {
+    const list = st.shots, i = Math.min(view.i ?? ls.get('at:' + view.code, 0), list.length); view.i = i;
+    const g = ls.get('g:' + view.code, {});
+    if (i >= list.length) {
+      const mine = list.filter(s => g[s.id]), hit = mine.filter(s => g[s.id] === s.by).length;
+      app.innerHTML = `${back('rollBack')}<div style="margin:auto 0;text-align:center"><p>睇晒 ${list.length} 張</p><div class="count">${mine.length ? `${hit}/${mine.length}` : list.length}</div><p>${mine.length ? '估中' : '張相'}</p></div><div class="stackb"><button data-a="sheet">睇相辦</button><button class="text" data-a="again">再估過</button></div>`;
+      return;
+    }
+    const s = list[i], me = s.by === cur().memberId;
+    app.innerHTML = `<div class="top"><button class="text" data-a="rollBack">返回</button><span>${i + 1} / ${list.length}</span><button class="text" data-a="sheet">跳去相辦</button></div>
+    <div class="pile">${list.length - i > 2 ? '<div class="print b1"></div>' : ''}${list.length - i > 1 ? '<div class="print b2"></div>' : ''}<div class="print" id="print"><p style="width:60vw;max-width:300px;text-align:center">沖緊…</p></div></div><p class="ans" id="ans" role="status">${me ? '呢張係你影嘅' : '邊個影㗎？'}</p><div id="opts">${me ? '' : `<ul class="who">${st.members.filter(m => m.n && m.id !== cur().memberId).map(m => `<li><button data-a="guess" data-id="${m.id}" aria-label="${esc(m.name)}" style="padding:0;min-height:0;background:none;color:inherit;font-size:14px;display:block;width:100%">${dot(m)}<span>${esc(m.name)}</span></button></li>`).join('')}</ul>`}</div>
+    <div class="stackb push"><button data-a="next" id="next" ${me ? '' : 'class="line"'}>${me ? '下一張' : '唔估，下一張'}</button></div>`;
+    develop(s);
+  },
+  sheet() {
+    const list = st.shots.map((s, i) => ({ ...s, no: i + 1 })), f = view.f, show = list.filter(s => !f || s.by === f), by = new Map(st.members.map(m => [m.id, m]));
+    const y = scrollY;
+    app.innerHTML = `${back('rollBack')}<h2>${esc(cur().name)}</h2><p class="note">${dmy(cur().opensAt)} 沖好，${show.length} 張</p>
+    <div class="filter"><button class="all" data-a="filter" data-id="" aria-pressed="${!f}">全部</button>${st.members.filter(m => m.n).map(m => `<button data-a="filter" data-id="${m.id}" aria-pressed="${f === m.id}">${dot(m)}${esc(m.name)}</button>`).join('')}</div>
+    <div class="sheet">${show.map(s => { const m = by.get(s.by); return `<button data-a="big" data-id="${s.id}" aria-label="第 ${s.no} 張，${esc(m.name)}影"><div class="blank" data-th="${s.id}"></div><span>${s.no}<i style="${paint(m.colour)}"></i></span></button>`; }).join('')}</div>
+    <div class="stackb"><button data-a="saveAll" id="saveAll">下載呢 ${show.length} 張</button><p id="msg" class="note" role="status"></p></div>`;
+    scrollTo(0, y); thumbs(show.map(s => s.id));
+  }
+};
+function fill(o) { for (const k in o) { const e = $('#' + k); if (e) e.value = o[k]; } }
+function setWhen(t) { const d = new Date(+t); $('#rdate').value = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; $('#rtime').value = hm(d); showWhen(); }
+function readWhen() { const a = $('#rdate').value.split('-').map(Number), b = $('#rtime').value.split(':').map(Number); return a.length === 3 && b.length >= 2 ? new Date(a[0], a[1] - 1, a[2], b[0], b[1]).getTime() : NaN; }
+function showWhen() { const t = readWhen(); $('#rwhen').textContent = t ? when(t) + ' 開相' : ''; document.querySelectorAll('[data-a=quick]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.t === t)); }
+function tick() {
+  const e = $('#count'); if (!e || !cur()) return;
+  const s = Math.max(0, Math.ceil((cur().opensAt - now()) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  e.innerHTML = d ? `${d}<small>日</small>${h}<small>小時</small>` : h ? `${h}<small>小時</small>${m}<small>分</small>` : `${m}<small>分</small>${s % 60}<small>秒</small>`;
+  if (!s && !tick.busy) { tick.busy = true; refresh().finally(() => setTimeout(() => tick.busy = false, 3000)); }
+}
+setInterval(tick, 1000);
+
+/* ---- 影相 ---- */
+let stream, video, facing = 'environment', flash = false, busy = false, torch = false, camOff = false;
+const inCam = () => view.v === 'cam';
+function camUi(tickN) {
+  if (!inCam()) return;
+  const n = $('#n'), w = waiting(view.code).length, l = left();
+  if (n.textContent !== String(l)) { n.textContent = l; if (tickN) { n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick'); } }
+  $('#up').textContent = w ? `${w} 張等緊上傳` : st?.mine.length ? `已交 ${st.mine.length} 張` : '';
+  $('#lensb').hidden = !!stream || camOff || !l; $('#lensb').style.display = $('#lensb').hidden ? 'none' : '';
+  $('#shoot').disabled = !l || (!stream && !camOff);
+  $('#flash').disabled = !stream; $('#flip').disabled = !stream; $('#flash').setAttribute('aria-pressed', flash);
+  let pick = $('.pick');
+  if (camOff && l && !pick) { pick = document.createElement('input'); pick.type = 'file'; pick.accept = 'image/*'; pick.setAttribute('capture', 'environment'); pick.className = 'pick'; pick.id = 'pick'; pick.setAttribute('aria-label', '用手機相機影相'); $('#shoot').after(pick); pick.style.cssText = 'position:relative;grid-column:2;grid-row:1;width:92px;height:92px;z-index:2'; $('#shoot').style.gridArea = '1/2'; $('#flash').style.gridArea = '1/1'; $('#flip').style.gridArea = '1/3'; }
+  if (pick && !l) pick.remove();
+  if (!l) $('#say').textContent = '你影晒 24 張喇。等開相啦。';
+}
+async function openCam() {
+  if (camOff || !inCam()) return;
+  let s;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('none');
+    s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+    if (!inCam()) return s.getTracks().forEach(t => t.stop());
+    stream?.getTracks().forEach(t => t.stop()); stream = s;
+    if (!video) { video = document.createElement('video'); video.className = 'eye'; video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.setAttribute('aria-hidden', 'true'); document.body.append(video); }
+    video.srcObject = s; await video.play();
+    const tr = s.getVideoTracks()[0]; torch = !!tr.getCapabilities?.().torch;
+    tr.onended = () => { if (stream === s) { stream = null; camUi(); } };
+    $('#say').textContent = '冇得預覽。對準就撳掣。';
+  } catch (e) {
+    s?.getTracks().forEach(t => t.stop()); stream = null; camOff = true;
+    if (inCam()) $('#say').textContent = '呢度開唔到鏡頭，撳快門會改用手機本身部相機影。';
+  }
+  camUi();
+}
+function stopCam() { stream?.getTracks().forEach(t => t.stop()); stream = null; if (video) video.srcObject = null; }
+async function shoot() {
+  if (busy || !stream || !left()) return;
+  if (now() >= cur().opensAt) return refresh();
+  busy = true; const code = view.code; let white;
+  try {
+    if (flash) {
+      if (facing === 'environment' && torch) { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: true }] }).catch(() => { }); await sleep(350); }
+      else { white = document.createElement('div'); white.className = 'white'; document.body.append(white); await sleep(350); }
+    }
+    if (!video.videoWidth) throw new Error('noframe');
+    $('.cam')?.classList.add('shut');
+    const c = film(video, video.videoWidth, video.videoHeight, now(), true);
+    await keep(c, code);
+  } catch (e) { if (inCam()) $('#say').textContent = '呢張影唔到，冇計入張數。再影過。'; }
+  if (torch && flash) stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: false }] }).catch(() => { });
+  await sleep(180); white?.remove(); $('.cam')?.classList.remove('shut'); await sleep(350); busy = false;
+}
+async function picked(file) {
+  if (!file || busy || !left()) return;
+  if (now() >= cur().opensAt) return refresh();
+  busy = true; const code = view.code, url = URL.createObjectURL(file);
+  try { const im = await image(url); await keep(film(im, im.naturalWidth, im.naturalHeight, now(), false), code); }
+  catch { if (inCam()) $('#say').textContent = '呢張讀唔到，冇計入張數。再影過。'; }
+  URL.revokeObjectURL(url); busy = false;
+}
+const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+// 縮細、裁 3:2、少少菲林色、印日期
+function film(src, w, h, t, crop) {
+  let sw = w, sh = h; if (crop) { const r = w >= h ? 3 / 2 : 2 / 3; if (w / h > r) sw = h * r; else sh = w / r; }
+  const k = Math.min(1, 1600 / Math.max(sw, sh)), c = document.createElement('canvas'), W = c.width = Math.round(sw * k), H = c.height = Math.round(sh * k), x = c.getContext('2d');
+  x.drawImage(src, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, W, H);
+  x.globalCompositeOperation = 'soft-light'; x.fillStyle = 'rgba(255,170,90,.22)'; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'multiply'; const g = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.hypot(W, H) * .56); g.addColorStop(0, '#fff'); g.addColorStop(1, '#b9a79c'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'source-over'; stamp(x, W, H, t);
+  return c;
+}
+window.dcFilm = film;
+function stamp(x, W, H, t) { // 七段數字，日 月 '年
+  const d = new Date(t), s = `${two(d.getDate())} ${two(d.getMonth() + 1)} '${two(d.getFullYear() % 100)}`, u = Math.max(W, H) / 52, on = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+  const seg = { a: [0, 0, 1, 0], b: [1, 0, 1, 1], c: [1, 1, 1, 2], d: [0, 2, 1, 2], e: [0, 1, 0, 2], f: [0, 0, 0, 1], g: [0, 1, 1, 1] }, adv = { ' ': .8, "'": .6 };
+  let px = W - u * 1.6 - [...s].reduce((n, c) => n + (adv[c] || 1.5) * u, 0); const py = H - u * 3.8;
+  x.lineCap = 'round'; x.strokeStyle = '#ffa24a'; x.lineWidth = u * .24; x.shadowColor = '#ff4d00'; x.shadowBlur = u * .6; x.beginPath();
+  for (const c of s) { if (c === "'") { x.moveTo(px + u * .2, py); x.lineTo(px + u * .05, py + u * .4); } else if (c !== ' ') for (const k of on[+c]) { const [a, b, e, f] = seg[k]; x.moveTo(px + a * u, py + b * u); x.lineTo(px + e * u, py + f * u); } px += (adv[c] || 1.5) * u; }
+  x.stroke(); x.shadowBlur = 0;
+}
+const b64 = (c, q) => c.toDataURL('image/jpeg', q).split(',')[1];
+function small(c) { const k = 360 / Math.max(c.width, c.height), t = document.createElement('canvas'); t.width = Math.round(c.width * k); t.height = Math.round(c.height * k); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); let q = .7, s = b64(t, q); while (s.length > 44000 && q > .2) s = b64(t, q -= .15); return s; }
+window.dcSmall = small; window.dcB64 = b64;
+async function keep(c, code) {
+  const id = hex('s'), item = { id, code, at: Math.round(now()), tries: 0 };
+  await idb.set('p:' + id, { data: b64(c, .82), thumb: small(c) });   // 相先落機
+  await idb.set('q:' + id, item); queue.push(item);                   // 再記低，之後先計張數
+  if (inCam()) { camUi(true); if (left()) $('#say').textContent = '影咗。下一張。'; }
+  pump();
+}
+
+/* ---- 上傳：一張張傳，後台話收到先刪走部機嗰份 ---- */
+let pumping = false, timer, again = false;
+async function pump() {
+  if (pumping) return; pumping = true; clearTimeout(timer); let wait = 0;
+  try {
+    for (;;) {
+      const it = queue.find(q => !q.dead); if (!it) break;
+      const r = rolls.find(x => x.code === it.code), p = await idb.get('p:' + it.id);
+      if (!p && !(await idb.get('q:' + it.id))) { queue = queue.filter(q => q !== it); continue; } // 另一個分頁傳咗
+      if (!r || !p) { it.dead = p ? 'auth' : 'lost'; await idb.set('q:' + it.id, it); continue; }
+      let s; try { s = await call({ a: 'upload', ...cred(r), shotId: it.id, at: it.at, data: p.data, thumb: p.thumb }); } catch { s = null; }
+      if (!s) { it.tries++; wait = Math.min(60e3, 3000 * 2 ** Math.min(it.tries, 5)); break; }
+      if (s.ok) {
+        queue = queue.filter(q => q !== it); await idb.del('q:' + it.id); await idb.del('p:' + it.id);
+        if (st && view.code === it.code && !st.mine.includes(it.id)) st.mine.push(it.id);
+      } else { it.dead = s.err; await idb.set('q:' + it.id, it); }
+      paintRoll();
+    }
+  } finally { pumping = false; paintRoll(); }
+  if (wait) timer = setTimeout(pump, wait);
+}
+addEventListener('online', pump); window.dcPump = pump;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { again = !!stream; stopCam(); return; }
+  pump(); refresh(); if (inCam()) { if (again) openCam(); else camUi(); }
+});
+
+/* ---- 開相同相辦 ---- */
+async function photo(id) { // data URL；攞過就留喺部機
+  const k = 'i:' + id, had = await idb.get(k); if (had) return had;
+  const r = cur(), s = await ask({ a: 'photo', ...cred(r), shotId: id }); if (!s.ok) throw new Error(s.err);
+  const u = 'data:image/jpeg;base64,' + s.data; await idb.set(k, u); return u;
+}
+async function develop(s) {
+  let im; try { im = await image(await photo(s.id)); } catch { const p = $('#print'); if (p && view.v === 'reveal' && st.shots[view.i]?.id === s.id) p.innerHTML = '<button data-a="retry">攞唔到相，再試</button>'; return; }
+  const p = $('#print'); if (!p || view.v !== 'reveal' || st.shots[view.i]?.id !== s.id) return;
+  im.alt = '一張未估係邊個影嘅相'; p.innerHTML = `<em>${dmy(s.at)} ${hm(s.at)}</em>`; p.prepend(im);
+  const c = document.createElement('canvas'), k = Math.min(1, 700 / im.naturalWidth), x = c.getContext('2d'); c.width = im.naturalWidth * k; c.height = im.naturalHeight * k;
+  x.drawImage(im, 0, 0, c.width, c.height); x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#ff9a62'; x.fillRect(0, 0, c.width, c.height);
+  c.style.width = im.clientWidth + 'px'; c.style.height = im.clientHeight + 'px'; p.append(c); void c.offsetWidth; c.classList.add('gone');
+  const nx = st.shots[view.i + 1]; if (nx) photo(nx.id).catch(() => { });
+}
+const thumbMem = new Map();
+async function thumbs(ids) {
+  const put = id => { const e = $(`[data-th="${id}"]`); if (e && thumbMem.has(id)) { const i = new Image(); i.alt = ''; i.src = 'data:image/jpeg;base64,' + thumbMem.get(id); e.replaceWith(i); } };
+  ids.forEach(put); const need = ids.filter(i => !thumbMem.has(i)), r = cur();
+  for (let i = 0; i < need.length; i += 12) {
+    const part = need.slice(i, i + 12).filter(id => !thumbMem.has(id)); if (!part.length) continue;
+    const s = await ask({ a: 'thumbs', ...cred(r), ids: part }); if (view.v !== 'sheet' || view.code !== r.code) return;
+    if (!s.ok) { const m = $('#msg'); if (m) m.innerHTML = '有啲相攞唔到。<button class="text" data-a="sheet">再試</button>'; return; }
+    for (const k in s.thumbs) thumbMem.set(k, s.thumbs[k]); part.forEach(put);
+  }
+}
+async function big(id) {
+  const list = st.shots.filter(s => !view.f || s.by === view.f), i = list.findIndex(s => s.id === id), s = list[i], m = st.members.find(x => x.id === s.by), no = st.shots.findIndex(x => x.id === id) + 1; view.big = id;
+  over.innerHTML = `<section class="big" role="dialog" aria-label="第 ${no} 張"><div class="bar"><button class="text" data-a="close">閂</button><span>${no}　${esc(m.name)}　${dmy(s.at)} ${hm(s.at)}</span></div><div class="wait" id="bigp">攞緊…</div>
+  <div class="row"><button data-a="big" data-id="${list[i - 1]?.id || ''}" ${i ? '' : 'disabled'}>上一張</button><button data-a="save" data-id="${id}">下載</button><button data-a="big" data-id="${list[i + 1]?.id || ''}" ${list[i + 1] ? '' : 'disabled'}>下一張</button></div></section>`;
+  try { const u = await photo(id); if (view.big !== id) return; const e = $('#bigp'); if (e) { const im = await image(u); im.alt = `第 ${no} 張，${m.name}影`; e.replaceChildren(im); } } catch { const e = $('#bigp'); if (e && view.big === id) e.textContent = '攞唔到呢張，等陣再試。'; }
+}
+const toFile = (u, name) => { const s = atob(u.split(',')[1]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new File([a], name, { type: 'image/jpeg' }); };
+const fname = id => { const n = st.shots.findIndex(s => s.id === id) + 1, m = st.members.find(x => x.id === st.shots[n - 1].by); return `${cur().name}-${two(n)}-${m.name}.jpg`.replace(/[\\/:*?"<>|\s]+/g, '_'); };
+async function saveFiles(files) { // 手機：分享表直接「儲存影像」；電腦：下載
+  if (DEMO && window.claude) { const d = await claude.use('downloads'); if (!d) throw new Error('nodl'); for (const f of files) await d.save({ filename: f.name, data: f }); return; }
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files })) { await navigator.share({ files }); return; }
+  for (const f of files) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); await sleep(350); }
+}
+let ready = null;
+async function saveAll(btn) {
+  const ids = st.shots.filter(s => !view.f || s.by === view.f).map(s => s.id), key = ids.join();
+  if (ready?.key !== key) {
+    btn.disabled = true; const files = [];
+    try { for (const id of ids) { files.push(toFile(await photo(id), fname(id))); btn.textContent = `準備緊 ${files.length}/${ids.length}`; } } catch { btn.disabled = false; btn.textContent = '攞唔晒，再試'; return; }
+    ready = { key, files }; btn.disabled = false; btn.textContent = `儲存 ${files.length} 張`; $('#msg').textContent = '準備好，再撳一次就儲存。'; return;
+  }
+  try { await saveFiles(ready.files); $('#msg').textContent = ''; } catch (e) { $('#msg').textContent = e.name === 'AbortError' ? '' : '儲存唔到。撳入每張相，再逐張下載。'; }
+}
+
+/* ---- 撳掣 ---- */
+const copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } };
+const link = (r, mine) => location.href.split('#')[0] + '#r=' + r.code + (mine ? '&m=' + r.memberId + '.' + r.token : '');
+const ACT = {
+  home: () => go({ v: 'home' }), new: () => go({ v: 'new' }), join: () => go({ v: 'join' }),
+  roll: d => go({ v: 'roll', code: d.code }), rollBack: () => go({ v: 'roll', code: view.code }),
+  quick: d => setWhen(d.t),
+  cam: () => { if (left()) { const c = view.code; go({ v: 'cam', code: c }); openCam(); } },
+  lens: openCam, shoot, flash() { flash = !flash; camUi(); $('#say').textContent = flash ? (facing === 'environment' && !torch ? '閃光燈開咗。呢個鏡頭用唔到燈，會用個芒代替。' : '閃光燈開咗。') : '閃光燈熄咗。'; },
+  flip() { facing = facing === 'environment' ? 'user' : 'environment'; stopCam(); openCam().then(() => { if (stream) $('#say').textContent = facing === 'user' ? '用緊前鏡頭。' : '用緊後鏡頭。'; }); },
+  async invite() {
+    const r = cur();
+    if (!DEMO && navigator.share) { try { await navigator.share({ title: '等沖', text: `一齊影「${r.name}」，${when(r.opensAt)} 開相`, url: link(r) }); } catch { } return; }
+    $('#msg').textContent = await copy(DEMO ? r.code : link(r)) ? '抄低咗。' : '抄唔到，撳住個碼自己抄。';
+  },
+  async mine() { $('#msg').textContent = await copy(link(cur(), true)) ? '抄低咗你嘅私人連結。' : '抄唔到，再試一次。'; },
+  reveal: () => { view = { v: 'reveal', code: view.code }; draw(); }, sheet: () => { over.innerHTML = ''; view = { v: 'sheet', code: view.code, f: view.f }; draw(); scrollTo(0, 0); },
+  retry: () => develop(st.shots[view.i]),
+  guess(d) {
+    const s = st.shots[view.i], g = ls.get('g:' + view.code, {}), m = st.members.find(x => x.id === s.by); g[s.id] = d.id; ls.set('g:' + view.code, g);
+    $('#ans').textContent = d.id === s.by ? `估中，係${m.name}影嘅` : `唔係喎，係${m.name}影嘅`; $('#opts').innerHTML = `<p style="text-align:center">${dot(m)}</p>`; const n = $('#next'); n.className = ''; n.textContent = '下一張';
+  },
+  next() { view.i++; ls.set('at:' + view.code, view.i); draw(); }, again() { ls.set('g:' + view.code, {}); ls.set('at:' + view.code, 0); view.i = 0; draw(); },
+  filter(d) { view.f = d.id || null; draw(); }, big: d => big(d.id), close() { over.innerHTML = ''; view.big = null; },
+  async save(d, b) { try { await saveFiles([toFile(await photo(d.id), fname(d.id))]); } catch (e) { if (e.name !== 'AbortError') b.textContent = '下載唔到'; } }, saveAll: (d, b) => saveAll(b),
+  async keepDead() { const l = queue.filter(q => q.code === view.code && q.dead), fs = []; for (const q of l) { const p = await idb.get('p:' + q.id); if (p) fs.push(toFile(',' + p.data, `${dmy(q.at).replace(/\//g, '-')}-${q.id.slice(1, 5)}.jpg`)); } try { await saveFiles(fs); } catch { } }
+};
+if (DEMO) Object.assign(ACT, {
+  async demoOpen() { if (!view.code) return go(rolls[0] ? { v: 'roll', code: rolls[0].code } : { v: 'join' }); await demo.jump(cur().opensAt); await refresh(); if (view.v !== 'roll') go({ v: 'roll', code: view.code }); },
+  demoOff() { demo.off = !demo.off; const b = $('#demoOff'); b.setAttribute('aria-pressed', demo.off); b.textContent = demo.off ? '駁返網' : '扮斷網'; if (!demo.off) pump(); refresh(); },
+  async demoReset() { stopCam(); for (const k of await idb.keys('')) await idb.del(k); try { Object.keys(localStorage).filter(k => k.startsWith(PRE)).forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem(PRE + 'view'); } catch { } location.reload(); }
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a](b.dataset, b); });
+document.addEventListener('change', e => { if (e.target.id === 'pick') { const f = e.target.files[0]; picked(f).then(() => { try { e.target.value = ''; } catch { } }); } });
+document.addEventListener('input', e => { const i = e.target.id; if (i === 'rdate' || i === 'rtime') showWhen(); if (i === 'rname') ls.set('d.rname', e.target.value); if (i === 'who') ls.set('who', e.target.value); });
+document.addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, b = $('button:not([type=button])', f), err = $('#err'); if (b.disabled) return; b.disabled = true; err.textContent = '';
+  const isNew = f.id === 'fnew', key = isNew ? 'pend.new' : 'pend.join';
+  // 覆唔到就用返同一個 id 再試，後台唔會開多一卷／入多次
+  const pend = ls.get(key) || { memberId: hex('m'), token: hex('t') }; ls.set(key, pend);
+  const who = $('#who').value.trim(); let q;
+  if (isNew) q = { a: 'create', ...pend, name: $('#rname').value, opensAt: readWhen(), who, host: $('#host')?.value };
+  else q = { a: 'join', ...pend, code: $('#code').value.toUpperCase().replace(/[^A-Z]/g, ''), who };
+  const had = !isNew && rolls.find(r => r.code === q.code); if (had) return go({ v: 'roll', code: had.code });
+  const s = await ask(q); b.disabled = false;
+  if (!s.ok) { err.textContent = ERR[s.err] || ERR.bad; if (s.err !== 'net') ls.set(key, null); return; }
+  ls.set(key, null); ls.set('d.rname', ''); if (q.host) ls.set('host', q.host);
+  rolls.unshift({ code: s.code, ...pend, name: isNew ? q.name.trim() : '入緊…', opensAt: q.opensAt || UNKNOWN }); saveRolls();
+  if (DEMO && isNew) await demo.friends(s.code);
+  go({ v: 'roll', code: s.code });
+});
+
+/* ---- 開波 ---- */
+(async () => {
+  if (DEMO) { const mine = await demo.boot(); if (mine) { rolls = [mine]; saveRolls(); } }
+  for (const k of await idb.keys('q:')) { const q = await idb.get(k); if (q) queue.push(q); } queue.sort((a, b) => a.at - b.at);
+  let v; try { v = JSON.parse(sessionStorage.getItem(PRE + 'view')); } catch { }
+  const h = /^#r=([A-Z]{10})(?:&m=(m[0-9a-f]{32})\.(t[0-9a-f]{32}))?$/.exec(location.hash);
+  if (h) {
+    history.replaceState(null, '', location.pathname);
+    if (h[2] && !rolls.some(r => r.code === h[1])) { rolls.unshift({ code: h[1], memberId: h[2], token: h[3], name: '入緊…', opensAt: UNKNOWN }); saveRolls(); }
+    v = rolls.some(r => r.code === h[1]) ? { v: 'roll', code: h[1] } : { v: 'join', pre: h[1] };
+  } else if (!v || (v.code && !rolls.some(r => r.code === v.code))) v = { v: 'home' };
+  go(v); pump(); try { navigator.storage?.persist?.(); } catch { }
+})();
+}
+</script>
+</body>
+</html>
