@@ -44,7 +44,7 @@ input::placeholder{color:#a37a63}
 .rolls button{width:100%;justify-content:space-between;background:none;color:var(--ink);border-radius:0;border-bottom:2px solid var(--line);padding:14px 0;text-align:left}
 .rolls small{font-weight:400;font-size:15px;flex:none}
 .who{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:14px 8px;list-style:none;margin:12px 0;padding:0;text-align:center;font-size:14px;line-height:1.3}
-.who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;font-weight:800;font-size:20px;font-style:normal;background:var(--c);color:var(--t)}
 .count{font-size:64px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;margin:20px 0 4px}
 .count small{font-size:20px;margin:0 8px 0 2px}
@@ -54,10 +54,10 @@ input::placeholder{color:#a37a63}
 .push{margin-top:auto;padding-top:24px}
 
 /* 相機 */
-.cam{position:fixed;inset:var(--dh,0px) 0 0;background:#1d0b04;color:var(--pale);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 14px);z-index:5;overflow:hidden;touch-action:manipulation}
+.cam{position:fixed;inset:var(--dh,0px) 0 0;background:#1d0b04;color:var(--pale);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 26px);z-index:5;overflow:hidden;touch-action:manipulation}
 .cam .bar{display:flex;justify-content:space-between;align-items:center;padding:0 14px}
 .cam .text{color:var(--pale)}
-.body{align-self:center;justify-self:center;width:min(92vw,440px,calc((100vh - var(--dh,0px) - 250px)*.83));width:min(92vw,440px,calc((100dvh - var(--dh,0px) - 250px)*.83));aspect-ratio:5/6;background:var(--film);border-radius:34px;position:relative;box-shadow:inset 0 -14px 0 #c94a14,inset 0 6px 0 #ff9561}
+.body{align-self:center;justify-self:center;width:min(92vw,440px,calc((100vh - var(--dh,0px) - 262px)*.83));width:min(92vw,440px,calc((100dvh - var(--dh,0px) - 262px)*.83));aspect-ratio:5/6;background:var(--film);border-radius:34px;position:relative;box-shadow:inset 0 -14px 0 #c94a14,inset 0 6px 0 #ff9561}
 .finder{position:absolute;left:8%;top:7%;width:30%;height:15%;border-radius:12px;background:#120602;box-shadow:inset 0 0 0 6px var(--deep),inset 0 0 0 9px #ff9561}
 .frame{position:absolute;right:8%;top:7%;width:42%;height:15%;border-radius:14px;background:var(--pale);color:var(--deep);display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden;box-shadow:inset 0 5px 0 rgba(43,15,4,.25)}
 .frame b{font-size:clamp(34px,11vw,54px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
@@ -67,7 +67,7 @@ input::placeholder{color:#a37a63}
 .lens i{width:76%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#3f7f8c 0 9%,#123039 10% 34%,#0a171b 60%);box-shadow:0 0 0 7px #120602,0 0 0 10px #6b3a22}
 .lens button,.lens .btn{position:absolute;background:var(--mint);color:var(--deep)}
 .cam.shut .lens i{background:#000}
-.say{position:absolute;left:6%;right:6%;bottom:5%;text-align:center;color:var(--deep);font-weight:600;font-size:15px;line-height:1.3;margin:0}
+.say{position:absolute;left:6%;right:6%;bottom:5%;text-align:center;color:var(--deep);font-weight:600;font-size:15px;line-height:1.3;margin:0;text-wrap:balance}
 .ctrl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:14px 18px 0;justify-items:center}
 .ctrl button:not(.shoot){background:none;color:var(--pale);box-shadow:inset 0 0 0 2px #7a4a33;font-size:16px;padding:8px 14px}
 .ctrl button[aria-pressed=true]:not(.shoot){background:var(--mint);color:var(--deep);box-shadow:none}
@@ -79,13 +79,16 @@ video.eye{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;le
 .pick{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:0;cursor:pointer}
 
 /* 開相 */
-.pile{position:relative;width:100%;height:min(56vh,440px);margin:14px 0 18px}
+:root{--ph:min(48vh,440px)}.hasdemo{--ph:min(42vh,440px)}
+.pile{position:relative;width:100%;height:var(--ph);margin:0 0 14px}
 .print{position:absolute;inset:0;margin:auto;background:#fff;padding:10px 10px 34px;box-shadow:0 2px 14px rgba(11,40,54,.28);display:grid;place-items:center;width:fit-content;height:fit-content;max-width:100%}
 .print.b1{transform:rotate(-4deg)}.print.b2{transform:rotate(3deg)}
 .print.b1,.print.b2{width:74%;height:82%}
-.print img,.print canvas{display:block;max-width:min(84vw,500px);max-height:calc(min(56vh,440px) - 50px)}
+.print img,.print canvas{display:block;max-width:min(84vw,500px);max-height:calc(var(--ph) - 50px)}
 .print canvas{position:absolute;left:10px;top:10px;transition:opacity 1.6s ease-in .3s}
 .print canvas.gone{opacity:0}
+.print .dev{margin:0;width:min(78vw,430px);max-width:calc((var(--ph) - 50px)*1.5);aspect-ratio:3/2;display:grid;place-items:center;background:#c94a14;color:#ffe9d8}
+#opts .who{display:flex;flex-wrap:wrap;justify-content:center}#opts li{width:76px}
 .print em{position:absolute;bottom:6px;right:12px;font-style:normal;font-size:14px;color:#4b6470}
 .ans{font-size:22px;font-weight:800;text-align:center;margin:0 0 12px;min-height:33px}
 
@@ -93,6 +96,7 @@ video.eye{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;le
 .sheet{background:#10181c;margin:14px -20px;padding:0 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px;color:#ffc48a}
 .sheet button{display:block;background:none;color:inherit;border-radius:0;padding:17px 0 0;min-height:0;font-size:14px;text-align:left;position:relative;background:repeating-linear-gradient(90deg,transparent 0 5px,#fff 5px 12px,transparent 12px 17px) 0 5px/100% 7px no-repeat,repeating-linear-gradient(90deg,transparent 0 5px,#fff 5px 12px,transparent 12px 17px) 0 calc(100% - 5px)/100% 7px no-repeat}
 .sheet img,.sheet .blank{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#26343b}
+.sheet img.tall{object-fit:contain}
 .sheet span{display:flex;justify-content:space-between;align-items:center;padding:3px 2px 17px;font-weight:600;line-height:1.2}
 .sheet span i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #fff}
 .filter{display:flex;gap:8px;overflow-x:auto;margin:12px -20px;padding:2px 20px;scrollbar-width:none}
@@ -100,7 +104,7 @@ video.eye{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;le
 .filter button[aria-pressed=true]{background:var(--fill);color:var(--on)}
 .filter .dot{width:32px;height:32px;font-size:15px}
 .filter .all{padding-left:14px}
-.big{position:fixed;inset:0;z-index:6;background:#10181c;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.big{position:fixed;inset:var(--dh,0px) 0 0;z-index:6;background:#10181c;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
 .big .bar{display:flex;justify-content:space-between;align-items:center}
 .big .text{color:#fff}
 .big img{width:100%;height:100%;object-fit:contain}
@@ -114,7 +118,7 @@ video.eye{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;le
 .demo button{min-height:44px;font-size:14px;padding:6px 12px;border-radius:10px;background:#e6ecef;color:#10181c}
 .demo button[aria-pressed=true]{background:#10181c;color:#fff}
 .hasdemo main{padding-top:14px;min-height:calc(100% - var(--dh,0px))}
-.hasdemo .cam{padding-top:4px}
+.hasdemo .cam,.hasdemo .big{padding-top:4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -479,8 +483,8 @@ const VIEWS = {
     }
     const s = list[i], me = s.by === cur().memberId;
     app.innerHTML = `<div class="top"><button class="text" data-a="rollBack">返回</button><span>${i + 1} / ${list.length}</span><button class="text" data-a="sheet">跳去相辦</button></div>
-    <div class="pile">${list.length - i > 2 ? '<div class="print b1"></div>' : ''}${list.length - i > 1 ? '<div class="print b2"></div>' : ''}<div class="print" id="print"><p style="width:60vw;max-width:300px;text-align:center">沖緊…</p></div></div><p class="ans" id="ans" role="status">${me ? '呢張係你影嘅' : '邊個影㗎？'}</p><div id="opts">${me ? '' : `<ul class="who">${st.members.filter(m => m.n && m.id !== cur().memberId).map(m => `<li><button data-a="guess" data-id="${m.id}" aria-label="${esc(m.name)}" style="padding:0;min-height:0;background:none;color:inherit;font-size:14px;display:block;width:100%">${dot(m)}<span>${esc(m.name)}</span></button></li>`).join('')}</ul>`}</div>
-    <div class="stackb push"><button data-a="next" id="next" ${me ? '' : 'class="line"'}>${me ? '下一張' : '唔估，下一張'}</button></div>`;
+    <div class="pile">${list.length - i > 2 ? '<div class="print b1"></div>' : ''}${list.length - i > 1 ? '<div class="print b2"></div>' : ''}<div class="print" id="print"><p class="dev">沖緊…</p></div></div><p class="ans" id="ans" role="status">${me ? '呢張係你影嘅' : '邊個影㗎？'}</p><div id="opts">${me ? '' : `<ul class="who">${st.members.filter(m => m.n && m.id !== cur().memberId).map(m => `<li><button data-a="guess" data-id="${m.id}" aria-label="${esc(m.name)}" style="padding:0;min-height:0;background:none;color:inherit;font-size:14px;display:block;width:100%">${dot(m)}<span>${esc(m.name)}</span></button></li>`).join('')}</ul>`}</div>
+    <div class="stackb push"><button data-a="next" id="next" ${me ? '' : 'class="text"'}>${me ? '下一張' : '唔估，下一張'}</button></div>`;
     develop(s);
   },
   sheet() {
@@ -641,7 +645,7 @@ async function develop(s) {
 }
 const thumbMem = new Map();
 async function thumbs(ids) {
-  const put = id => { const e = $(`[data-th="${id}"]`); if (e && thumbMem.has(id)) { const i = new Image(); i.alt = ''; i.src = 'data:image/jpeg;base64,' + thumbMem.get(id); e.replaceWith(i); } };
+  const put = id => { const e = $(`[data-th="${id}"]`); if (e && thumbMem.has(id)) { const i = new Image(); i.alt = ''; i.onload = () => i.classList.toggle('tall', i.naturalHeight > i.naturalWidth); i.src = 'data:image/jpeg;base64,' + thumbMem.get(id); e.replaceWith(i); } };
   ids.forEach(put); const need = ids.filter(i => !thumbMem.has(i)), r = cur();
   for (let i = 0; i < need.length; i += 12) {
     const part = need.slice(i, i + 12).filter(id => !thumbMem.has(id)); if (!part.length) continue;
@@ -681,7 +685,7 @@ const ACT = {
   home: () => go({ v: 'home' }), new: () => go({ v: 'new' }), join: () => go({ v: 'join' }),
   roll: d => go({ v: 'roll', code: d.code }), rollBack: () => go({ v: 'roll', code: view.code }),
   quick: d => setWhen(d.t),
-  cam: () => { if (left()) { const c = view.code; go({ v: 'cam', code: c }); openCam(); } },
+  cam: () => { if (left()) { const c = view.code; camOff = false; go({ v: 'cam', code: c }); openCam(); } },
   lens: openCam, shoot, flash() { flash = !flash; camUi(); $('#say').textContent = flash ? (facing === 'environment' && !torch ? '閃光燈開咗。呢個鏡頭用唔到燈，會用個芒代替。' : '閃光燈開咗。') : '閃光燈熄咗。'; },
   flip() { facing = facing === 'environment' ? 'user' : 'environment'; stopCam(); openCam().then(() => { if (stream) $('#say').textContent = facing === 'user' ? '用緊前鏡頭。' : '用緊後鏡頭。'; }); },
   async invite() {
